@@ -166,12 +166,12 @@ function fresh(){
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const kids=[];
   CLS.forEach(([cid,,sec,n])=>{for(let i=0;i<n;i++){
-    const x=r();const k={id:cid+i,name:FN[Math.floor(r()*FN.length)]+' '+SN[Math.floor(r()*SN.length)]+'.',cls:cid,def:'16:00',exit:'16:00',abs:x<.07,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',cambi:0,ok:false,plan:{}};
+    const x=r();const k={id:cid+i,name:FN[Math.floor(r()*FN.length)]+' '+SN[Math.floor(r()*SN.length)]+'.',cls:cid,def:'16:00',exit:'16:00',abs:x<.07,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',pipi:0,pupu:0,ok:false,plan:{}};
     if(x>.07&&x<.22)k.exit='14:15';if(x>.22&&x<.29)k.exit='12:30';if(r()<.12)k.who='Nonna';
-    if(sec==='nido'&&!k.abs&&k.exit!=='12:30'){COURSES.forEach(([c])=>k.meals[c]=Math.min(3,Math.floor(r()*4.6)));k.nanna=['1 h','1 h 30','2 h','45 min'][Math.floor(r()*4)];k.cambi=2+Math.floor(r()*2)}
+    if(sec==='nido'&&!k.abs&&k.exit!=='12:30'){COURSES.forEach(([c])=>k.meals[c]=Math.min(3,Math.floor(r()*4.6)));k.nanna=['1 h','1 h 30','2 h','45 min'][Math.floor(r()*4)];k.pipi=2+Math.floor(r()*3);k.pupu=Math.floor(r()*2)}
     kids.push(k)}});
-  const leo={id:'leo',name:'Leo R.',cls:'inf',def:'16:00',exit:'16:00',abs:false,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',cambi:0,ok:false,plan:{}};
-  const sofia={id:'sofia',name:'Sofia R.',cls:'nido',def:'16:00',exit:'14:15',abs:false,who:null,meals:{p:3,s:2,c:1,f:3},nanna:'1 h 30',cambi:3,ok:false,plan:{}};
+  const leo={id:'leo',name:'Leo R.',cls:'inf',def:'16:00',exit:'16:00',abs:false,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',pipi:0,pupu:0,ok:false,plan:{}};
+  const sofia={id:'sofia',name:'Sofia R.',cls:'nido',def:'16:00',exit:'14:15',abs:false,who:null,meals:{p:3,s:2,c:1,f:3},nanna:'1 h 30',pipi:3,pupu:1,ok:false,plan:{}};
   kids.push(leo,sofia);kids.sort((a,b)=>a.name.localeCompare(b.name,'it'));
   const st={kids,open:1,mine:['leo','sofia'],pk:'leo',pt:'oggi',sc:'inf',st:'diario',dele:{leo:['Mamma','Papà','Nonna Anna'],sofia:['Mamma','Papà','Nonna Anna']},sent:false,
     att:{nido:{tags:['Pittura','Musica'],x:'Abbiamo dipinto con le mani le foglie d’autunno e cantato tutti insieme prima della nanna.',t:'11:40'},p3:{tags:['Uscita'],x:'Passeggiata al parco per raccogliere foglie: domani le usiamo per il cartellone delle stagioni.',t:'12:05'}},dr:{},
@@ -206,7 +206,7 @@ function pRender(){
     const any=COURSES.some(([x])=>k.meals[x]!=null);
     h+=`<div class="card"><h3>Il pranzo di ${esc(k.name.split(' ')[0])}</h3>${!eats(k)?`<p class="muted" style="margin:0">${k.abs?'Assente oggi.':'Esce alle 12:30, prima del pranzo: oggi non mangia a scuola.'}</p>`:any?`<div class="plates">${COURSES.map(([x,l],i)=>`<div>${plate(k.meals[x])}<b>${l}</b><i>${k.meals[x]==null?'—':LV[k.meals[x]]}</i></div>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">${MENU[0].join(', ')}</p>`:`<p class="muted" style="margin:0">Le maestre segnano il pranzo dopo le 13:00. Riceverai una notifica.</p>`}</div>`;
-    if(c[2]==='nido')h+=`<div class="card"><h3>Riposo e cura</h3><div class="row"><span>Nanna</span><b>${esc(k.nanna||'—')}</b></div><div class="row"><span>Cambi</span><b>${k.cambi}</b></div><div class="row"><span>Da portare</span><span class="pill sun">Cambio completo</span></div></div>`;
+    if(c[2]==='nido')h+=`<div class="card"><h3>Riposo e cura</h3><div class="row"><span>Nanna</span><b>${esc(k.nanna||'—')}</b></div><div class="row"><span>Pipì</span><b>${k.pipi}</b></div><div class="row"><span>Pupù</span><b>${k.pupu}</b></div><div class="row"><span>Da portare</span><span class="pill sun">Cambio completo</span></div></div>`;
   }
   if(S.pt==='usc'){
     h+=`<div class="card"><h3>Uscita abituale</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${EXITS.map(e=>`<button data-def="${e}" aria-pressed="${k.def===e}">${e}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Vale per tutti i giorni. Sotto cambi solo le eccezioni.</p></div>`;
@@ -239,9 +239,9 @@ function sRender(){
   if(S.st==='diario'){
     const nido=c[2]==='nido';
     h+=`<p class="muted" style="margin:0 0 8px">Tocca un piatto per passare da niente a tutto. Con "tutti" segni la colonna in un colpo, poi correggi le eccezioni.</p>
-    <div class="scroll"><table class="grid"><thead><tr><th>Bambino</th>${COURSES.map(([x,l])=>`<th>${l}<button class="all" data-all="${x}">tutti</button></th>`).join('')}${nido?'<th>Nanna</th><th>Cambi</th>':''}</tr></thead><tbody>
+    <div class="scroll"><table class="grid"><thead><tr><th>Bambino</th>${COURSES.map(([x,l])=>`<th>${l}<button class="all" data-all="${x}">tutti</button></th>`).join('')}${nido?'<th>Nanna</th><th>Pipì</th><th>Pupù</th>':''}</tr></thead><tbody>
     ${L.map(k=>`<tr class="${eats(k)?'':'off'}"><td>${esc(k.name)}${k.abs?' <span class="pill">assente</span>':!eats(k)?' <span class="pill">esce 12:30</span>':''}</td>${COURSES.map(([x])=>`<td><button class="cell" data-cell="${k.id}|${x}" ${eats(k)?'':'disabled'} aria-label="${esc(k.name)} ${x}">${plate(k.meals[x])}</button></td>`).join('')}
-    ${nido?`<td><select data-nan="${k.id}" aria-label="Nanna ${esc(k.name)}" ${k.abs?'disabled':''}>${['','30 min','45 min','1 h','1 h 30','2 h'].map(v=>`<option ${k.nanna===v?'selected':''} value="${v}">${v||'—'}</option>`).join('')}</select></td><td><span class="step"><button data-cb="${k.id}|-1" aria-label="meno">−</button><b>${k.cambi}</b><button data-cb="${k.id}|1" aria-label="più">+</button></span></td>`:''}</tr>`).join('')}
+    ${nido?`<td><select data-nan="${k.id}" aria-label="Nanna ${esc(k.name)}" ${k.abs?'disabled':''}>${['','30 min','45 min','1 h','1 h 30','2 h'].map(v=>`<option ${k.nanna===v?'selected':''} value="${v}">${v||'—'}</option>`).join('')}</select></td>${[['pipi','Pipì'],['pupu','Pupù']].map(([f,l])=>`<td><span class="step"><button data-cb="${k.id}|${f}|-1" aria-label="${l} meno">−</button><b>${k[f]}</b><button data-cb="${k.id}|${f}|1" aria-label="${l} più">+</button></span></td>`).join('')}`:''}</tr>`).join('')}
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><span class="muted">${L.filter(eats).filter(k=>COURSES.every(([x])=>k.meals[x]!=null)).length} di ${L.filter(eats).length} a pranzo completati · invio automatico ai genitori alle 15:45</span><button class="btn" id="send">${S.sent?'Inviato ✓':'Invia adesso'}</button></div>`;
   }
@@ -297,7 +297,7 @@ document.addEventListener('click',e=>{
   else if(d.st)S.st=d.st;
   else if(d.cell){const[id,x]=d.cell.split('|'),k=kid(id),v=k.meals[x];k.meals[x]=v==null?0:v===3?null:v+1}
   else if(d.all){S.kids.filter(k=>k.cls===S.sc&&eats(k)).forEach(k=>k.meals[d.all]=3)}
-  else if(d.cb){const[id,n]=d.cb.split('|'),k=kid(id);k.cambi=Math.max(0,k.cambi+ +n)}
+  else if(d.cb){const[id,f,n]=d.cb.split('|'),k=kid(id);k[f]=Math.max(0,k[f]+ +n)}
   else if(d.ok){const k=kid(d.ok);k.ok=!k.ok}
   else if(b.id==='send'){S.sent=true;toast('Diario inviato ai genitori')}
   else return;
