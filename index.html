@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scuola CIM prototipo</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friendly but tidy: a real product shown to a school
+   IDEA the paper sheet on the noticeboard turned into a shared app: parent phone and class tablet side by side, live
+   PICTURE the two devices themselves, working, with plates that fill as the teacher taps
+   COLOUR cobalt pencil-blue field, white app surfaces, sunflower yellow accent, coral for changes
+   TYPE Nunito 900 display + Nunito
+   LAYOUT laptop: phone left, tablet right under a slim title; under 1100px one device at a time with a switch */
+:root{color-scheme:light dark;--bg:light-dark(#2446c9,#121d4f);--app:light-dark(#fff,#171a23);--app2:light-dark(#f2f4fa,#212534);--ink:light-dark(#151829,#eef0f7);--mut:light-dark(#596079,#a4aac1);--pri:light-dark(#2446c9,#86a0ff);--sun:#ffc93c;--cor:light-dark(#e2493a,#ff7c6b);--line:light-dark(#dde2ee,#2e3346)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:28px max(4vw,16px) 18px;max-width:1500px;margin:auto}
+h1{font-weight:900;font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;max-width:62ch;color:#dfe5ff}
+.sw{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:5px;border-radius:14px}
+.sw button{border:0;background:none;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;min-height:44px}
+.sw button[aria-pressed=true]{background:#fff;color:#2446c9}
+.stage{display:flex;gap:28px;align-items:flex-start;justify-content:center;padding:8px max(4vw,16px) 40px;max-width:1500px;margin:auto}
+.dev{background:#0c0f1c;border-radius:44px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.phone{width:390px;flex:none}
+.tab{flex:1;max-width:1000px;border-radius:30px}
+.scr{background:var(--app);color:var(--ink);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;height:800px}
+.tab .scr{border-radius:20px;height:800px}
+.sb{display:flex;justify-content:space-between;padding:12px 26px 4px;font-weight:800;font-size:14px}
+.ah{padding:6px 18px 10px;border-bottom:1px solid var(--line)}
+.ah h2{font-size:24px;font-weight:900;margin:0;letter-spacing:-.01em;line-height:1.15}
+.ah small{color:var(--mut);font-size:14px}
+.body{flex:1;overflow-y:auto;padding:14px 16px 20px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:6px 8px 18px;background:var(--app)}
+.nav button{border:0;background:none;padding:8px 2px;border-radius:10px;font-size:13px;font-weight:800;color:var(--mut);min-height:48px;display:grid;justify-items:center;gap:2px}
+.nav button[aria-current=true]{color:var(--pri);background:var(--app2)}
+.nav svg{width:22px;height:22px}
+.kids{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.kids button{border:1.5px solid var(--line);background:var(--app);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;min-height:40px}
+.kids button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--app)}
+.card{background:var(--app2);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:17px;font-weight:900}
+.big{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:var(--app);border-radius:12px;padding:10px 2px;font-weight:800;min-height:46px;white-space:nowrap;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--app)}
+.seg button.abs[aria-pressed=true]{background:var(--cor);border-color:var(--cor)}
+.muted{color:var(--mut);font-size:14px}
+.chg{color:var(--cor);font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+select,input[type=text],textarea{border:1.5px solid var(--line);background:var(--app);border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
+.plates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.plates b{display:block;font-size:13px;font-weight:800;margin-top:4px}
+.plates i{font-style:normal;font-size:13px;color:var(--mut)}
+.pl{--f:0%;display:inline-block;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--pri) var(--f),var(--app) 0);border:3px solid var(--app);box-shadow:0 0 0 1.5px var(--line)}
+.pl.no{background:repeating-linear-gradient(45deg,var(--app2) 0 4px,var(--app) 4px 8px)}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--app);border:1px solid var(--line);white-space:nowrap}
+.pill.sun{background:var(--sun);border-color:var(--sun);color:#3b2a00}
+.pill.cor{background:var(--cor);border-color:var(--cor);color:#fff}
+.tag{border:1.5px solid var(--line);background:var(--app);border-radius:999px;padding:6px 12px;font-weight:800;min-height:40px}
+.tag[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#3b2a00}
+.btn{border:0;background:var(--pri);color:var(--app);font-weight:900;border-radius:12px;padding:10px 16px;min-height:44px}
+.btn.ghost{background:var(--app);color:var(--pri);border:1.5px solid var(--pri)}
+.var{background:var(--sun);color:#3b2a00;border-radius:14px;padding:10px 12px;font-weight:700;margin-bottom:12px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:6px 20px 12px;border-bottom:1px solid var(--line)}
+.tnav{display:flex;gap:6px;flex-wrap:wrap}
+.tnav button{border:0;background:var(--app2);border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px}
+.tnav button[aria-current=true]{background:var(--pri);color:var(--app)}
+.grid{width:100%;border-collapse:collapse}
+.grid th{font-size:13px;color:var(--mut);font-weight:800;text-align:center;padding:6px 4px;position:sticky;top:-14px;background:var(--app);z-index:1}
+.grid th:first-child,.grid td:first-child{text-align:left}
+.grid td{padding:4px;border-top:1px solid var(--line);text-align:center}
+.grid td:first-child{font-weight:700;white-space:nowrap}
+.grid tr.off td{opacity:.4}
+.cell{border:0;background:none;padding:2px;border-radius:50%;min-height:44px;min-width:44px}
+.cell .pl{width:36px;height:36px;vertical-align:middle}
+.all{border:1px solid var(--line);background:var(--app2);border-radius:8px;font-size:12px;font-weight:800;padding:3px 6px;margin-top:3px;display:block;margin-inline:auto}
+.step{display:inline-flex;align-items:center;gap:4px}
+.step button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--app2);font-weight:900}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.col h3{display:flex;justify-content:space-between;align-items:baseline}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--app);border-radius:12px;padding:8px 10px;margin-bottom:6px;min-height:48px}
+.chip.ok{opacity:.55;text-decoration:line-through}
+.chip small{display:block;font-size:13px;color:var(--mut);text-decoration:none}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:13px;color:var(--mut)}
+.tbl tfoot td{font-weight:900;border-bottom:0}
+.meter{height:8px;border-radius:9px;background:var(--app);overflow:hidden;margin-top:6px}
+.meter span{display:block;height:100%;background:var(--pri)}
+.toast{position:absolute;right:20px;top:64px;background:var(--cor);color:#fff;font-weight:800;padding:10px 14px;border-radius:12px;opacity:0;transform:translateY(-6px);transition:.3s;pointer-events:none;max-width:70%}
+.toast.on{opacity:1;transform:none}
+.foot{text-align:center;color:#dfe5ff;padding:0 16px 36px;font-size:14px}
+.foot button{background:none;border:1.5px solid #fff;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px;margin-left:8px}
+@media(max-width:1099px){.stage[data-show=gen] .tab,.stage[data-show=scu] .phone{display:none}.tab{max-width:none}}
+@media(min-width:1100px){.sw{display:none}}
+@media(max-width:600px){.top{padding-top:20px}.stage{padding:4px 8px 28px}.dev{padding:0;border-radius:0;background:none;box-shadow:none}.phone{width:100%}.scr,.tab .scr{border-radius:22px;height:auto;min-height:720px}.body{overflow:visible}.sb{display:none}.grid th{position:static}.tbar{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Scuola CIM, l'app per genitori e maestre</h1>
+    <p>Prototipo cliccabile. Il telefono del genitore e il tablet della scuola sono collegati: cambia l'uscita di Leo, segna cosa ha mangiato o racconta l'attività del giorno, e guarda l'altro lato aggiornarsi. Tutti i nomi e i dati sono di esempio.</p>
+  </div>
+  <div class="sw" role="group" aria-label="Vista">
+    <button id="swGen" aria-pressed="true">Genitore</button>
+    <button id="swScu" aria-pressed="false">Scuola</button>
+  </div>
+</header>
+<main class="stage" id="stage" data-show="gen">
+  <section class="dev phone" aria-label="App genitore">
+    <div class="scr">
+      <div class="sb"><span>8:12</span><span>●●● 82%</span></div>
+      <div class="ah"><small>Ciao Giulia · lunedì 30 novembre</small><div class="kids" id="kids"></div></div>
+      <div class="body" id="pBody"></div>
+      <nav class="nav" id="pNav"></nav>
+    </div>
+  </section>
+  <section class="dev tab" aria-label="App scuola" style="position:relative">
+    <div class="scr">
+      <div class="sb"><span>8:12</span><span>Scuola · tablet di sezione</span></div>
+      <div class="tbar">
+        <div><h2 style="margin:0;font-size:24px;font-weight:900" id="sTitle"></h2><span class="muted" id="sSub"></span></div>
+        <select id="sCls" aria-label="Sezione"></select>
+      </div>
+      <div class="tbar" style="border:0;padding-bottom:0"><div class="tnav" id="sNav"></div></div>
+      <div class="body" id="sBody"></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+</main>
+<div class="foot">Giornata simulata: lunedì 30 novembre 2026, 122 bambini in 7 classi. <button id="reset">Ricomincia la demo</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXITS=['12:30','14:15','16:00'];
+const COURSES=[['p','Primo'],['s','Secondo'],['c','Contorno'],['f','Frutta']];
+const LV=['Niente','Poco','Metà','Tutto'];
+const DAYS=[['lun 30','Lunedì 30'],['mar 1','Martedì 1'],['mer 2','Mercoledì 2'],['gio 3','Giovedì 3'],['ven 4','Venerdì 4']];
+const MENU=[['Pasta al pomodoro','Polpette di vitello al forno','Carote julienne','Yogurt alla frutta'],['Risotto alla zucca','Merluzzo impanato','Insalata e mais','Pera'],['Passato di verdure con crostini','Frittata alle zucchine','Patate al forno','Mela'],['Pasta al pesto','Petto di pollo al limone','Fagiolini','Banana'],['Pizza margherita','Prosciutto cotto','Finocchi','Mandarini']];
+const CLS=[['nido','Nido · Coccinelle','nido',18],['inf','Infanzia · Girasoli','inf',22],['p1','Primaria · 1ª','pri',17],['p2','Primaria · 2ª','pri',16],['p3','Primaria · 3ª','pri',18],['p4','Primaria · 4ª','pri',15],['p5','Primaria · 5ª','pri',16]];
+const FN=['Alice','Tommaso','Giulia','Matteo','Emma','Lorenzo','Aurora','Francesco','Ginevra','Edoardo','Beatrice','Riccardo','Greta','Pietro','Vittoria','Diego','Chiara','Samuele','Anna','Nicolò','Martina','Gabriele','Bianca','Davide','Nina','Elia','Viola','Marco','Rebecca','Andrea','Noemi','Filippo','Sara','Enea','Camilla','Luca'];
+const SN='BCDFGLMNPSTV';
+const TAGS=['Pittura','Musica','Giardino','Lettura','Laboratorio','Motoria','Inglese','Uscita'];
+const ICON={oggi:'<path d="M4 7h16v13H4zM8 3v6M16 3v6M4 11h16"/>',usc:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',menu:'<path d="M5 3v8a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',avv:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'};
+let S;
+function fresh(){
+  let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  const kids=[];
+  CLS.forEach(([cid,,sec,n])=>{for(let i=0;i<n;i++){
+    const x=r();const k={id:cid+i,name:FN[Math.floor(r()*FN.length)]+' '+SN[Math.floor(r()*SN.length)]+'.',cls:cid,def:'16:00',exit:'16:00',abs:x<.07,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',cambi:0,ok:false,plan:{}};
+    if(x>.07&&x<.22)k.exit='14:15';if(x>.22&&x<.29)k.exit='12:30';if(r()<.12)k.who='Nonna';
+    if(sec==='nido'&&!k.abs&&k.exit!=='12:30'){COURSES.forEach(([c])=>k.meals[c]=Math.min(3,Math.floor(r()*4.6)));k.nanna=['1 h','1 h 30','2 h','45 min'][Math.floor(r()*4)];k.cambi=2+Math.floor(r()*2)}
+    kids.push(k)}});
+  const leo={id:'leo',name:'Leo R.',cls:'inf',def:'16:00',exit:'16:00',abs:false,who:null,meals:{p:null,s:null,c:null,f:null},nanna:'',cambi:0,ok:false,plan:{}};
+  const sofia={id:'sofia',name:'Sofia R.',cls:'nido',def:'16:00',exit:'14:15',abs:false,who:null,meals:{p:3,s:2,c:1,f:3},nanna:'1 h 30',cambi:3,ok:false,plan:{}};
+  kids.push(leo,sofia);kids.sort((a,b)=>a.name.localeCompare(b.name,'it'));
+  return{kids,mine:['leo','sofia'],pk:'leo',pt:'oggi',sc:'inf',st:'diario',dele:{leo:['Mamma','Papà','Nonna Anna'],sofia:['Mamma','Papà','Nonna Anna']},sent:false,
+    att:{nido:{tags:['Pittura','Musica'],x:'Abbiamo dipinto con le mani le foglie d’autunno e cantato tutti insieme prima della nanna.',t:'11:40'},p3:{tags:['Uscita'],x:'Passeggiata al parco per raccogliere foglie: domani le usiamo per il cartellone delle stagioni.',t:'12:05'}},dr:{},
+    log:[{t:'07:58',x:'Sofia R. (Nido) · uscita 14:15 invece delle 16:00'}],
+    avv:[{id:1,t:'Venerdì 4 dicembre uscita alle 12:30',x:'Formazione del personale: tutte le classi escono alle 12:30, il pranzo non è servito.',to:'all',read:83,mine:false},
+         {id:2,t:'Recita di Natale, venerdì 18 dicembre',x:'Alle 10:00 in palestra, ogni famiglia può portare due persone.',to:'all',read:61,mine:false},
+         {id:3,t:'Nido: serve un cambio completo',x:'Controllate l\'armadietto: molti cambi sono finiti dopo la pittura.',to:'nido',read:9,mine:false}]};
+}
+const kid=id=>S.kids.find(k=>k.id===id);
+const cls=id=>CLS.find(c=>c[0]===id);
+const famCount=to=>to==='all'?S.kids.length:S.kids.filter(k=>k.cls===to||(to==='pri'&&cls(k.cls)[2]==='pri')).length;
+const eats=k=>!k.abs&&k.exit!=='12:30';
+const plate=v=>v==null?'<span class="pl no" aria-label="non segnato"></span>':`<span class="pl" style="--f:${[4,30,55,100][v]}%" aria-label="${LV[v]}"></span>`;
+const now=()=>'08:'+String(Math.min(59,12+S.log.length)).padStart(2,'0');
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- genitore ---------- */
+function pRender(){
+  const k=kid(S.pk),c=cls(k.cls);
+  $('kids').innerHTML=S.mine.map(id=>{const m=kid(id);return`<button data-k="${id}" aria-pressed="${id===S.pk}">${esc(m.name.split(' ')[0])} · ${cls(m.cls)[1].split(' · ')[0]}</button>`}).join('');
+  $('pNav').innerHTML=[['oggi','Oggi'],['usc','Uscite'],['menu','Menu'],['avv','Avvisi']].map(([t,l])=>{const n=t==='avv'?S.avv.filter(a=>!a.mine&&vis(a,k)).length:0;return`<button data-pt="${t}" aria-current="${S.pt===t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[t]}</svg>${l}${n?` (${n})`:''}</button>`}).join('');
+  let h='';
+  if(S.pt==='oggi'){
+    h+=`<div class="card"><h3>Uscita di oggi</h3><div class="big">${k.abs?'Assente':k.exit}</div>
+      <div class="muted">${k.abs?'La scuola è avvisata, niente pasto':k.exit!==k.def?`<span class="chg">Cambiata</span>: di solito alle ${k.def}`:'Orario abituale'}${!k.abs&&k.exit==='12:30'?' · prima del pranzo':''}</div>
+      <div class="seg">${EXITS.map(e=>`<button data-ex="${e}" aria-pressed="${!k.abs&&k.exit===e}">${e}</button>`).join('')}<button class="abs" data-ex="abs" aria-pressed="${k.abs}">Assente</button></div>
+      <div class="row" style="margin-top:8px"><label for="who">Chi lo ritira</label><select id="who">${S.dele[k.id].map((d,i)=>`<option ${(k.who||'Mamma')===d||(i===2&&k.who==='Nonna')?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div>`;
+    const a=S.att[k.cls];
+    h+=`<div class="card"><h3>Oggi in classe</h3>${a?`<div>${a.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join(' ')}</div><p style="margin:8px 0 0">${esc(a.x)}</p><p class="muted" style="margin:4px 0 0">Scritto dalle maestre alle ${esc(a.t)}</p>`:'<p class="muted" style="margin:0">Le maestre racconteranno la giornata nel pomeriggio.</p>'}</div>`;
+    const any=COURSES.some(([x])=>k.meals[x]!=null);
+    h+=`<div class="card"><h3>Il pranzo di ${esc(k.name.split(' ')[0])}</h3>${!eats(k)?`<p class="muted" style="margin:0">${k.abs?'Assente oggi.':'Esce alle 12:30, prima del pranzo: oggi non mangia a scuola.'}</p>`:any?`<div class="plates">${COURSES.map(([x,l],i)=>`<div>${plate(k.meals[x])}<b>${l}</b><i>${k.meals[x]==null?'—':LV[k.meals[x]]}</i></div>`).join('')}</div>
+      <p class="muted" style="margin:10px 0 0">${MENU[0].join(', ')}</p>`:`<p class="muted" style="margin:0">Le maestre segnano il pranzo dopo le 13:00. Riceverai una notifica.</p>`}</div>`;
+    if(c[2]==='nido')h+=`<div class="card"><h3>Riposo e cura</h3><div class="row"><span>Nanna</span><b>${esc(k.nanna||'—')}</b></div><div class="row"><span>Cambi</span><b>${k.cambi}</b></div><div class="row"><span>Da portare</span><span class="pill sun">Cambio completo</span></div></div>`;
+  }
+  if(S.pt==='usc'){
+    h+=`<div class="card"><h3>Uscita abituale</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${EXITS.map(e=>`<button data-def="${e}" aria-pressed="${k.def===e}">${e}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">Vale per tutti i giorni. Sotto cambi solo le eccezioni.</p></div>`;
+    h+=`<div class="card"><h3>Questa settimana</h3>${DAYS.map(([d],i)=>{const v=i===0?(k.abs?'abs':k.exit):i===4?'12:30':(k.plan[i]||k.def);return`<div class="row"><span>${d} dic${i===0?' · oggi':''}</span>${i===4?'<span class="pill sun">12:30 per tutti</span>':`<select data-day="${i}" aria-label="Uscita ${d}">${EXITS.map(e=>`<option ${v===e?'selected':''}>${e}</option>`).join('')}<option value="abs" ${v==='abs'?'selected':''}>Assente</option></select>`}</div>`}).join('').replace(/lun 30 dic/,'lun 30 nov')}</div>`;
+    h+=`<div class="card"><h3>Delegati al ritiro</h3>${S.dele[k.id].map(d=>`<div class="row"><span>${esc(d)}</span><span class="muted">${/Mamma|Papà/.test(d)?'genitore':'delegato con documento'}</span></div>`).join('')}
+      <form id="addD" class="row" style="gap:8px"><input type="text" id="dName" placeholder="Nome e cognome" aria-label="Nuovo delegato" style="flex:1"><button class="btn">Aggiungi</button></form></div>`;
+  }
+  if(S.pt==='menu'){
+    h+=`<div class="var">Variazione di oggi: la frutta è sostituita dallo yogurt per un ritardo del fornitore.</div>`;
+    h+=DAYS.map(([,d],i)=>`<div class="card"${i===0?' style="outline:2px solid var(--pri)"':''}><h3>${d}${i===0?' · oggi':''}</h3>${MENU[i].map((m,j)=>`<div class="row"><span class="muted">${COURSES[j][1]}</span><span style="text-align:right">${m}</span></div>`).join('')}</div>`).join('');
+  }
+  if(S.pt==='avv'){
+    const L=S.avv.filter(a=>vis(a,k));
+    h+=L.map(a=>`<div class="card"><h3>${esc(a.t)}</h3><p style="margin:0 0 10px">${esc(a.x)}</p>${a.mine?'<span class="pill">Letto ✓</span>':`<button class="btn" data-read="${a.id}">Confermo la lettura</button>`}</div>`).join('')||'<p class="muted">Nessun avviso.</p>';
+  }
+  $('pBody').innerHTML=h;
+}
+const vis=(a,k)=>a.to==='all'||a.to===k.cls||(a.to==='pri'&&cls(k.cls)[2]==='pri');
+
+/* ---------- scuola ---------- */
+function sRender(){
+  const c=cls(S.sc),L=S.kids.filter(k=>k.cls===S.sc),pres=L.filter(k=>!k.abs);
+  $('sCls').innerHTML=CLS.map(x=>`<option value="${x[0]}" ${x[0]===S.sc?'selected':''}>${x[1]}</option>`).join('');
+  $('sTitle').textContent=c[1];
+  $('sSub').textContent=`${pres.length} presenti su ${L.length} · lunedì 30 novembre`;
+  const tabs=[['diario','Diario del pranzo'],['att','Attività del giorno'],['usc','Uscite di oggi'],['riep','Riepilogo e cucina'],['avv','Avvisi']].filter(t=>!(t[0]==='diario'&&c[2]==='pri'));
+  if(!tabs.some(t=>t[0]===S.st))S.st='usc';
+  $('sNav').innerHTML=tabs.map(([t,l])=>`<button data-st="${t}" aria-current="${S.st===t}">${l}</button>`).join('');
+  let h='';
+  if(S.st==='diario'){
+    const nido=c[2]==='nido';
+    h+=`<p class="muted" style="margin:0 0 8px">Tocca un piatto per passare da niente a tutto. Con "tutti" segni la colonna in un colpo, poi correggi le eccezioni.</p>
+    <div class="scroll"><table class="grid"><thead><tr><th>Bambino</th>${COURSES.map(([x,l])=>`<th>${l}<button class="all" data-all="${x}">tutti</button></th>`).join('')}${nido?'<th>Nanna</th><th>Cambi</th>':''}</tr></thead><tbody>
+    ${L.map(k=>`<tr class="${eats(k)?'':'off'}"><td>${esc(k.name)}${k.abs?' <span class="pill">assente</span>':!eats(k)?' <span class="pill">esce 12:30</span>':''}</td>${COURSES.map(([x])=>`<td><button class="cell" data-cell="${k.id}|${x}" ${eats(k)?'':'disabled'} aria-label="${esc(k.name)} ${x}">${plate(k.meals[x])}</button></td>`).join('')}
+    ${nido?`<td><select data-nan="${k.id}" aria-label="Nanna ${esc(k.name)}" ${k.abs?'disabled':''}>${['','30 min','45 min','1 h','1 h 30','2 h'].map(v=>`<option ${k.nanna===v?'selected':''} value="${v}">${v||'—'}</option>`).join('')}</select></td><td><span class="step"><button data-cb="${k.id}|-1" aria-label="meno">−</button><b>${k.cambi}</b><button data-cb="${k.id}|1" aria-label="più">+</button></span></td>`:''}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="row" style="margin-top:12px"><span class="muted">${L.filter(eats).filter(k=>COURSES.every(([x])=>k.meals[x]!=null)).length} di ${L.filter(eats).length} a pranzo completati · invio automatico ai genitori alle 15:45</span><button class="btn" id="send">${S.sent?'Inviato ✓':'Invia adesso'}</button></div>`;
+  }
+  if(S.st==='att'){
+    const a=S.att[S.sc];const dr=S.dr[S.sc]||(S.dr[S.sc]={tags:a?[...a.tags]:[],x:a?a.x:''});
+    h+=`<form class="card" id="attF"><h3>Cosa abbiamo fatto oggi</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${TAGS.map(t=>`<button type="button" class="tag" data-tag="${t}" aria-pressed="${dr.tags.includes(t)}">${t}</button>`).join('')}</div>
+      <textarea id="attX" rows="4" style="width:100%" aria-label="Racconto della giornata" placeholder="Per esempio: abbiamo preparato i biscotti e letto una storia sugli animali del bosco.">${esc(dr.x)}</textarea>
+      <div class="row" style="border:0"><span class="muted">${a?'Pubblicata alle '+esc(a.t)+': i genitori la vedono già':'I genitori la vedono appena la pubblichi'}</span><button class="btn">${a?'Aggiorna':'Pubblica'}</button></div></form>
+      <p class="muted">Una nota per tutta la sezione, non sui singoli bambini. Niente informazioni sulla salute.</p>`;
+  }
+  if(S.st==='usc'){
+    const grp=EXITS.map(e=>[e,pres.filter(k=>k.exit===e)]);
+    h+=`<div class="cols">${grp.map(([e,g])=>`<div class="card col"><h3><span class="big" style="font-size:30px">${e}</span><span class="muted">${g.length} bambini${e==='12:30'?' · prima del pranzo':''}</span></h3>
+      ${g.map(k=>`<button class="chip ${k.ok?'ok':''}" data-ok="${k.id}"><span>${esc(k.name)}<small>${k.who?'ritira: '+esc(k.who):'ritira: genitore'}</small></span>${k.exit!==k.def?'<span class="pill cor">cambiata</span>':''}</button>`).join('')||'<p class="muted">Nessuno</p>'}</div>`).join('')}</div>
+      <div class="card"><h3>Assenti (${L.length-pres.length})</h3><p style="margin:0">${L.filter(k=>k.abs).map(k=>esc(k.name)).join(', ')||'Nessuno'}</p></div>
+      <p class="muted">Tocca un nome quando il bambino è stato consegnato.</p>`;
+  }
+  if(S.st==='riep'){
+    const rows=CLS.map(x=>{const K=S.kids.filter(k=>k.cls===x[0]),P=K.filter(k=>!k.abs);return[x[1],K.length,K.length-P.length,P.filter(eats).length,...EXITS.map(e=>P.filter(k=>k.exit===e).length)]});
+    const tot=rows.reduce((a,r)=>a.map((v,i)=>i?v+r[i]:'Totale'),[0,0,0,0,0,0,0]);
+    h+=`<div class="card"><h3>Pasti da preparare oggi: ${tot[3]}</h3><p class="muted" style="margin:0 0 6px">Presenti meno chi esce alle 12:30, prima del pranzo. Si aggiorna da solo con le segnalazioni dei genitori.</p><div class="scroll"><table class="tbl"><thead><tr><th>Classe</th><th>Iscritti</th><th>Assenti</th><th>Pasti</th><th>12:30</th><th>14:15</th><th>16:00</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td>${i?v:esc(v)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${tot.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table></div></div>
+      <div class="card"><h3>Segnalazioni dei genitori</h3>${S.log.slice().reverse().map(l=>`<div class="row"><span>${esc(l.x)}</span><span class="muted">${l.t}</span></div>`).join('')}</div>`;
+  }
+  if(S.st==='avv'){
+    h+=`<form class="card" id="newA"><h3>Nuovo avviso</h3><div style="display:grid;gap:8px"><input type="text" id="aT" placeholder="Titolo" aria-label="Titolo" required><textarea id="aX" rows="2" placeholder="Testo" aria-label="Testo"></textarea>
+      <div class="row" style="border:0"><select id="aTo" aria-label="Destinatari"><option value="all">Tutta la scuola</option><option value="nido">Nido</option><option value="inf">Infanzia</option><option value="pri">Primaria</option></select><button class="btn">Pubblica</button></div></div></form>`;
+    h+=S.avv.slice().reverse().map(a=>{const n=famCount(a.to);return`<div class="card"><div class="row" style="border:0;padding:0"><h3 style="margin:0">${esc(a.t)}</h3><span class="muted" style="white-space:nowrap">letto da ${a.read} su ${n}</span></div><div class="meter"><span style="width:${Math.round(a.read/n*100)}%"></span></div></div>`}).join('');
+  }
+  $('sBody').innerHTML=h;
+}
+function render(){pRender();sRender()}
+function logIt(x){S.log.push({t:now(),x});toast('Nuova segnalazione: '+x)}
+
+/* ---------- eventi ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='swGen'||b.id==='swScu'){const g=b.id==='swGen';$('stage').dataset.show=g?'gen':'scu';$('swGen').setAttribute('aria-pressed',g);$('swScu').setAttribute('aria-pressed',!g);return}
+  if(b.id==='reset'){S=fresh();render();return}
+  if(d.k){S.pk=d.k;S.pt='oggi'}
+  else if(d.pt)S.pt=d.pt;
+  else if(d.ex){const k=kid(S.pk),old=k.abs?'assente':k.exit;
+    if(d.ex==='abs'){k.abs=true}else{k.abs=false;k.exit=d.ex}
+    const nw=k.abs?'assente':k.exit;if(nw!==old)logIt(`${k.name} (${cls(k.cls)[1].split(' · ')[0]}) · ${k.abs?'assente oggi':'uscita '+k.exit}${k.abs?'':' invece delle '+(old==='assente'?k.def:old)}`)}
+  else if(d.def){const k=kid(S.pk);k.def=d.def}
+  else if(d.read){const a=S.avv.find(x=>x.id==d.read);a.mine=true;a.read++}
+  else if(d.tag){const dr=S.dr[S.sc],i=dr.tags.indexOf(d.tag);if(i<0)dr.tags.push(d.tag);else dr.tags.splice(i,1)}
+  else if(d.st)S.st=d.st;
+  else if(d.cell){const[id,x]=d.cell.split('|'),k=kid(id),v=k.meals[x];k.meals[x]=v==null?0:v===3?null:v+1}
+  else if(d.all){S.kids.filter(k=>k.cls===S.sc&&eats(k)).forEach(k=>k.meals[d.all]=3)}
+  else if(d.cb){const[id,n]=d.cb.split('|'),k=kid(id);k.cambi=Math.max(0,k.cambi+ +n)}
+  else if(d.ok){const k=kid(d.ok);k.ok=!k.ok}
+  else if(b.id==='send'){S.sent=true;toast('Diario inviato ai genitori')}
+  else return;
+  render();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,k=kid(S.pk);
+  if(t.id==='sCls'){S.sc=t.value;S.sent=false}
+  else if(t.id==='who'){k.who=t.value==='Nonna Anna'?'Nonna Anna':(/Mamma/.test(t.value)?null:t.value);logIt(`${k.name} · ritira ${t.value}`)}
+  else if(t.dataset.day){const i=+t.dataset.day;if(i===0){if(t.value==='abs')k.abs=true;else{k.abs=false;k.exit=t.value}logIt(`${k.name} · oggi ${t.value==='abs'?'assente':'uscita '+t.value}`)}else k.plan[i]=t.value}
+  else if(t.dataset.nan){kid(t.dataset.nan).nanna=t.value}
+  else return;
+  render();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='addD'){const v=$('dName').value.trim();if(v){S.dele[S.pk].push(v);render()}}
+  if(f.id==='attF'){const dr=S.dr[S.sc];dr.x=$('attX').value.trim();if(!dr.x&&!dr.tags.length)return;S.att[S.sc]={tags:[...dr.tags],x:dr.x,t:now()};toast('Attività pubblicata per i genitori');render()}
+  if(f.id==='newA'){const t=$('aT').value.trim();if(!t)return;S.avv.push({id:Date.now(),t,x:$('aX').value.trim(),to:$('aTo').value,read:0,mine:false});toast('Avviso pubblicato');render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='attX'&&S.dr[S.sc])S.dr[S.sc].x=e.target.value});
+S=fresh();render();
+}
+</script>
+</body>
+</html>
